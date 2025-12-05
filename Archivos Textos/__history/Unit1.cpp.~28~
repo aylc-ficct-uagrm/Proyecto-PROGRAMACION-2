@@ -1,0 +1,267 @@
+//---------------------------------------------------------------------------
+
+#include <vcl.h>
+#pragma hdrstop
+
+#include "Unit1.h"
+//---------------------------------------------------------------------------
+#pragma package(smart_init)
+#pragma resource "*.dfm"
+TForm1 *Form1;
+//---------------------------------------------------------------------------
+__fastcall TForm1::TForm1(TComponent* Owner)
+	: TForm(Owner)
+{
+}
+//---------------------------------------------------------------------------
+
+bool Es_Num(char c)
+{
+	AnsiString numeros = "0123456789";
+	return (numeros.Pos(c) > 0);
+}
+
+bool EsLetra(char x)
+{
+	AnsiString letra = "QWERTYUIOPASDFGHJKL—ZXCVBNMqwertyuiopasdfghjklÒzxcvbnm·ÈÌÛ˙¡…Õ”⁄";
+	return (letra.Pos(x) > 0);
+}
+
+int Num_Voc(AnsiString cad)
+{
+	AnsiString voc = "aeiouAEIOU¡…Õ”⁄·ÈÌÛ˙";
+	int nv = 0;
+
+	for (int i = 1; i <= cad.Length(); i++)
+	{
+		if(voc.Pos(cad[i]) > 0)
+		{
+			nv++;
+		}
+	}
+
+	return nv;
+}
+
+void ejer1 (AnsiString nombre)
+{
+	fstream *f1 = new fstream(nombre.c_str(), ios::in);
+	fstream *f2 = new fstream("temporal.txt", ios::out|ios::trunc);
+
+	if(f1 -> fail())
+	{
+		return;
+	}
+
+	bool sw1 = false;
+	AnsiString primer_pal = "";
+	AnsiString media_pal = "";
+	AnsiString ult_pal = "";
+	AnsiString aux = "";
+	char x = 0;
+
+	while(!f1 -> eof())
+	{
+		x = f1 -> get();
+
+		if(x == 10 or f1 -> eof())
+		{
+			if(primer_pal == "")
+			{
+				media_pal = media_pal + '\n';
+				f2 -> write(media_pal.c_str(), media_pal.Length());
+			}
+			else
+			{
+				if(aux != "")
+				{
+					media_pal = media_pal + aux;
+					ult_pal = aux;
+                    aux = "";
+				}
+
+				if(ult_pal != "")
+				{
+					media_pal.Delete(media_pal.Length() - ult_pal.Length() + 1, ult_pal.Length());
+
+					ult_pal = ult_pal + media_pal + primer_pal + '\n';
+				}
+				else
+				{
+					media_pal.Delete(media_pal.Length() - ult_pal.Length(), ult_pal.Length());
+					ult_pal = primer_pal + media_pal + '\n';
+				}
+
+				f2 -> write(ult_pal.c_str(), ult_pal.Length());
+			}
+
+			primer_pal = "";
+			ult_pal = "";
+			media_pal = "";
+			aux = "";
+            sw1 = false;
+		}
+		else
+		{
+			if(EsLetra(x))
+			{
+				if(!sw1)
+				{
+					primer_pal = primer_pal + x;
+				}
+				else
+				{
+					aux = aux + x;
+				}
+			}
+			else
+			{
+				if(primer_pal != "")
+				{
+					sw1 = true;
+				}
+
+				if(aux != "")
+				{
+					media_pal = media_pal + aux;
+					ult_pal = aux;
+
+					aux = "";
+				}
+
+				media_pal = media_pal + x;
+			}
+		}
+	}
+
+	f1 -> close();
+	f2 -> close();
+}
+
+void Ejercicio1 (AnsiString nomb)
+{
+	fstream *pf1 = new fstream(nomb.c_str(), ios::in);
+	fstream *pf2 = new fstream("temp.txt", ios::out|ios::trunc);
+
+	if(pf1 -> fail())
+	{
+		return;
+	}
+
+	AnsiString auxi = "";
+	bool b = false;
+	char c = 0;
+
+	while(!pf1 -> eof())
+	{
+		c = pf1 -> get();
+
+		if(!pf1 -> eof()){
+			if(c == 10){
+				pf2 -> put(c);
+				b = false;
+			}
+			else{
+				if(EsLetra(c)){
+					if(b){
+						auxi = c;
+						auxi = AnsiLowerCase(auxi);
+						c = auxi[1];
+					}
+					else{
+						auxi = c;
+						auxi = auxi.UpperCase();
+						c = auxi[1];
+						b = true;
+					}
+
+					pf2 -> put(c);
+				}
+				else{
+					b = false;
+					pf2 -> put(c);
+				}
+			}
+		}
+	}
+
+	pf1 -> close();
+	pf2 -> close();
+
+	remove(nomb.c_str());
+	rename("temp.txt", nomb.c_str());
+}
+
+void Ejercicio2 (AnsiString nomb)
+{
+	fstream *pf1 = new fstream(nomb.c_str(), ios::in);
+	fstream *pf2 = new fstream("Examen.txt", ios::out|ios::trunc);
+	if(pf1 -> fail())
+	{
+		return;
+	}
+	AnsiString auxi = ""; AnsiString ultpal = ""; AnsiString primpal= "";
+	bool b = false; char c = 0;
+	while(!pf1 -> eof())
+	{
+		c = pf1 -> get();
+		if(c == 10 or pf1 -> eof())
+		{
+			if(primpal == "" and ultpal == ""){
+				pf2 -> put('\n');
+			}else{
+				if(auxi.Length() > 0){
+					ultpal = auxi;
+				}
+				primpal = primpal + ", " + ultpal + "\n";
+				pf2 -> write(primpal.c_str(), primpal.Length());
+			}
+			primpal = "";
+			ultpal = "";
+			auxi = "";
+			b = false;
+		}
+		else
+		{
+			if(EsLetra(c)){
+				if(!b)
+				{
+					primpal = primpal + c;
+				}
+				auxi = auxi + c;
+			}
+			else
+			{
+				if(primpal.Length() > 0){
+					b = true;
+				}
+				if(auxi.Length() > 0){
+					ultpal = auxi;
+					auxi = "";
+				}
+			}
+		}
+	}
+	pf1 -> close();
+	pf2 -> close();
+}
+
+
+void __fastcall TForm1::Button1Click(TObject *Sender)
+{
+	if(OpenTextFileDialog1 -> Execute())
+	{
+		ejer1(OpenTextFileDialog1 -> FileName);
+	}
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TForm1::Button2Click(TObject *Sender)
+{
+	if(OpenTextFileDialog1 -> Execute())
+	{
+		Ejercicio2(OpenTextFileDialog1 -> FileName);
+	}
+}
+//---------------------------------------------------------------------------
+
